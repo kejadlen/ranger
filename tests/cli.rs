@@ -933,10 +933,6 @@ fn task_list_groups_tasks_under_state_headers() {
     let dir = tempdir().unwrap();
     let db = dir.path().join("test.db");
     let db_path = db.to_str().unwrap();
-    ranger(db_path)
-        .args(["backlog", "create", "Ranger"])
-        .assert()
-        .success();
     for (title, state) in [
         ("Idea", "icebox"),
         ("Next", "ready"),
@@ -979,10 +975,6 @@ fn task_list_shows_tags_the_filter_does_not_require() {
     let dir = tempdir().unwrap();
     let db = dir.path().join("test.db");
     let db_path = db.to_str().unwrap();
-    ranger(db_path)
-        .args(["backlog", "create", "Ranger"])
-        .assert()
-        .success();
     let output = ranger(db_path)
         .args(["--json", "task", "create", "Tagged"])
         .output()

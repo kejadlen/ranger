@@ -113,6 +113,15 @@ pub fn confirm(prompt: &str) -> Confirm {
     }
 }
 
+/// Format a tag for display, in cyan when color is enabled.
+pub fn format_tag(name: &str) -> String {
+    if use_color() {
+        format!("\x1b[36m#{name}\x1b[0m")
+    } else {
+        format!("#{name}")
+    }
+}
+
 /// The number of key characters to display (matching jj's short change ID style).
 const DISPLAY_LEN: usize = 8;
 
