@@ -1,3 +1,4 @@
 /target
 *.profraw
 /.hegel
+/result
