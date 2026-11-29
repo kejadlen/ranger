@@ -47,6 +47,13 @@ Build and install:
 cargo install --path .
 ```
 
+With Nix, the flake's default package builds ranger from source, so another flake can take it as an input:
+
+```nix
+inputs.ranger.url = "github:kejadlen/ranger";
+# ranger.packages.${system}.default
+```
+
 Or run directly:
 
 ```
