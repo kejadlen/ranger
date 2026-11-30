@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        target: [aarch64-unknown-linux-gnu, x86_64-unknown-linux-gnu]
+        target: [aarch64-unknown-linux-musl, x86_64-unknown-linux-musl]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -94,7 +94,7 @@ jobs:
       - name: Build Linux
         env:
           TARGET: ${{ matrix.target }}
-        # cross for both targets so they link against the same glibc baseline.
+        # cross supplies the musl C toolchain that bundled SQLite compiles with.
         run: |
           cargo install cross --git https://github.com/cross-rs/cross
           cross build --release --target "$TARGET"
@@ -126,8 +126,8 @@ jobs:
             --title "$TAG" \
             --generate-notes \
             ranger-aarch64-apple-darwin.tar.gz \
-            ranger-aarch64-unknown-linux-gnu.tar.gz \
-            ranger-x86_64-unknown-linux-gnu.tar.gz
+            ranger-aarch64-unknown-linux-musl.tar.gz \
+            ranger-x86_64-unknown-linux-musl.tar.gz
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
