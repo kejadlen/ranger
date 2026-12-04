@@ -1,6 +1,25 @@
 ---
 name: ranger
 description: Use when managing tasks with the ranger CLI — creating backlogs, tracking work, picking up tasks, prioritizing, or following the ranger PM workflow in any project
+allowed-tools:
+  - Bash(ranger)
+  - Bash(ranger __internal skill *)
+  - Bash(ranger task list *)
+  - Bash(ranger task ls *)
+  - Bash(ranger t list *)
+  - Bash(ranger t ls *)
+  - Bash(ranger task show *)
+  - Bash(ranger task s *)
+  - Bash(ranger t show *)
+  - Bash(ranger t s *)
+  - Bash(ranger comment list *)
+  - Bash(ranger comment ls *)
+  - Bash(ranger c list *)
+  - Bash(ranger c ls *)
+  - Bash(ranger tag list *)
+  - Bash(ranger tag ls *)
+  - Bash(ranger g list *)
+  - Bash(ranger g ls *)
 ---
 
 Run `ranger __internal skill` and follow the guide it prints. The guide comes
