@@ -8,6 +8,10 @@ use ranger::filter::Filter;
 /// here instead of taking them as separate arguments or reading env vars.
 pub struct Ranger {
     pub pool: SqlitePool,
+    /// The default filter from `RANGER_DEFAULT_FILTER`/`--default-filter`,
+    /// before `--filter` narrows it. `task list` announces it so the
+    /// standing scope is visible.
+    pub default_filter: Filter,
     /// The default filter narrowed by `--filter`. Commands work within it,
     /// and task keys resolve among the tasks it matches first.
     pub filter: Filter,

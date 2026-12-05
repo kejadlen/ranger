@@ -132,22 +132,30 @@ fn main() -> miette::Result<()> {
     if let Some(warning) = warning {
         eprintln!("warning: {warning}");
     }
-    let filter = default_filter.and(cli.filter.unwrap_or_default());
+    let filter = default_filter.clone().and(cli.filter.unwrap_or_default());
     tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .into_diagnostic()?
-        .block_on(async_main(db_path, filter, cli.json, command))
+        .block_on(async_main(
+            db_path,
+            default_filter,
+            filter,
+            cli.json,
+            command,
+        ))
 }
 
 async fn async_main(
     db_path: PathBuf,
+    default_filter: ranger::filter::Filter,
     filter: ranger::filter::Filter,
     json: bool,
     command: Option<DbCommands>,
 ) -> miette::Result<()> {
     let ranger = app::Ranger {
         pool: ranger::db::connect(&db_path).await?,
+        default_filter,
         filter,
         json,
         editor: std::env::var("EDITOR").ok(),

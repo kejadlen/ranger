@@ -220,7 +220,10 @@ pub async fn run(ranger: &Ranger, command: TaskCommands) -> Result<(), Error> {
             let prefixes = ops::task::prefix_lengths(&mut conn, scope).await?;
             let tasks = ops::task::list(&mut conn, &filter).await?;
             let tags = listed_tags(&mut conn, &tasks, &filter).await?;
-            output::print_list_with(&tasks, json, &note, |ts| print_board(ts, &prefixes, &tags));
+            output::print_list_with(&tasks, json, &note, |ts| {
+                print_default_filter(&ranger.default_filter);
+                print_board(ts, &prefixes, &tags);
+            });
         }
         TaskCommands::Show { key } => {
             let mut conn = pool.acquire().await?;
@@ -401,6 +404,17 @@ fn empty_task_note(filter: &ListFilter) -> String {
     }
     note.push('.');
     note
+}
+
+/// Announce the standing default filter above the board, in the board's
+/// header-and-inset shape. Stderr, so a pipe still sees only the tasks; the
+/// empty list's note already echoes it.
+fn print_default_filter(filter: &Filter) {
+    if !filter.0.is_empty() {
+        eprintln!("[filter]");
+        eprintln!("  {filter}");
+        eprintln!();
+    }
 }
 
 fn print_task(t: &Task, prefixes: &HashMap<String, usize>) {

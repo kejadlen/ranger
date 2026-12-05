@@ -1000,3 +1000,42 @@ fn task_list_shows_tags_the_filter_does_not_require() {
     let shown = stdout(&["task", "list", "--tag", "web"]);
     assert!(shown.contains("Tagged #bug\n"), "{shown}");
 }
+
+#[test]
+fn task_list_announces_the_default_filter() {
+    let dir = tempdir().unwrap();
+    let db = dir.path().join("test.db");
+    let db_path = db.to_str().unwrap();
+    ranger(db_path)
+        .args(["task", "create", "Buggy", "--filter", "bug"])
+        .assert()
+        .success();
+
+    // The banner rides stderr so stdout stays clean for pipes, and it shows
+    // the default filter, not the --filter narrowing.
+    let output = ranger(db_path)
+        .args(["task", "list", "--filter", "bug"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    assert_eq!(
+        String::from_utf8(output.stderr).unwrap(),
+        "[filter]\n  project:Ranger\n\n"
+    );
+    assert!(String::from_utf8(output.stdout).unwrap().contains("Buggy"));
+
+    // --json emits no banner.
+    let output = ranger(db_path)
+        .args(["task", "list", "--json"])
+        .output()
+        .unwrap();
+    assert!(String::from_utf8(output.stderr).unwrap().is_empty());
+
+    // No default filter, no banner.
+    let output = ranger(db_path)
+        .env_remove("RANGER_DEFAULT_FILTER")
+        .args(["task", "list"])
+        .output()
+        .unwrap();
+    assert!(String::from_utf8(output.stderr).unwrap().is_empty());
+}
