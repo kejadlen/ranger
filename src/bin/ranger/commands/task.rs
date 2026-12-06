@@ -171,10 +171,6 @@ pub async fn run(ranger: &Ranger, command: TaskCommands) -> Result<(), Error> {
             state,
             position,
         } => {
-            if state.is_some() && filter.has_state_term() {
-                return Err(Error::StateConflict);
-            }
-
             let mut tx = pool.begin().await?;
 
             let anchors = position.resolve(&mut tx, scope).await?;

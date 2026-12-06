@@ -530,31 +530,53 @@ fn full_workflow() {
     // The filter's tag, plus the one mirroring the task's backlog.
     assert_eq!(tags, ["project:Ranger", "project:ranger"]);
 
-    // --state and a state: term conflict, on create and list alike
-    for cmd in [
-        &[
+    // --state wins over the filter's state terms, on create and list alike
+    let output = ranger(db_path)
+        .args([
             "task",
             "--filter",
-            "state:ready",
+            "-state:icebox",
             "create",
             "--state",
-            "done",
-            "X",
-        ][..],
-        &[
+            "icebox",
+            "Iced",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8(output.stderr.clone()).unwrap();
+    assert!(
+        output.status.success(),
+        "create with --state failed: {stderr}"
+    );
+    let created: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(created["state"], "icebox");
+    let output = ranger(db_path)
+        .args([
             "task",
             "list",
             "--filter",
-            "-state:done",
+            "-state:icebox",
             "--state",
-            "ready",
-        ][..],
-    ] {
-        let output = ranger(db_path).args(cmd).output().unwrap();
-        assert!(!output.status.success(), "{cmd:?} should fail");
-        let stderr = String::from_utf8(output.stderr).unwrap();
-        assert!(stderr.contains("--state can't be combined"), "{stderr}");
-    }
+            "icebox",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8(output.stderr.clone()).unwrap();
+    assert!(
+        output.status.success(),
+        "list with --state failed: {stderr}"
+    );
+    let listed: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(
+        listed
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t["title"] == "Iced"),
+        "{listed}"
+    );
 
     // An invalid term is an error
     let output = ranger(db_path)

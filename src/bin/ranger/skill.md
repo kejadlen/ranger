@@ -47,7 +47,7 @@ ranger tag list                              # List tags used by tasks the filte
 ranger tag prune                             # Remove tags no longer attached to any task
 ```
 
-Task states for `--state`: `icebox`, `ready`, `in_progress`, `done`.
+Task states for `--state`: `icebox`, `ready`, `in_progress`, `done`. On `task create` and `task list`, `--state` replaces any `state:` terms in the filter, so `--state icebox` works under a default filter of `-state:done`.
 
 Every command needs its noun: `ranger task list`, never `ranger list`; `ranger task show <key>`, never `ranger show`, `ranger view`, or `ranger task get`. Add `--json` to any command for machine-readable output.
 

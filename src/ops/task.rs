@@ -66,14 +66,12 @@ pub struct ListFilter {
 }
 
 impl ListFilter {
-    /// All terms, with the `state` and `tag` shorthands appended.
-    /// Fails when `state` is set and the terms also constrain the state.
+    /// All terms, with the `state` and `tag` shorthands appended. `state`
+    /// replaces any state terms.
     pub fn all_terms(&self) -> Result<Vec<Term>, RangerError> {
-        if self.state.is_some() && self.terms.has_state_term() {
-            return Err(RangerError::StateConflict);
-        }
         let mut terms = self.terms.0.clone();
         if let Some(state) = &self.state {
+            terms.retain(|term| !matches!(term.matcher, Matcher::State(_)));
             terms.push(Term {
                 negated: false,
                 matcher: Matcher::State(state.clone()),
@@ -1691,22 +1689,35 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn list_rejects_state_with_state_term() {
+    async fn list_state_replaces_state_terms() {
         let pool = test_pool().await;
         let mut conn = pool.acquire().await.unwrap();
+        for (title, state) in [("i", State::Icebox), ("d", State::Done)] {
+            create(
+                &mut conn,
+                CreateTask {
+                    title,
+                    state: Some(state),
+                    description: None,
+                },
+            )
+            .await
+            .unwrap();
+        }
 
-        for terms in ["state:ready", "-state:done"] {
-            let err = list(
+        for terms in ["state:ready", "-state:done", "-state:icebox"] {
+            let results = list(
                 &mut conn,
                 &ListFilter {
-                    state: Some(State::Ready),
+                    state: Some(State::Icebox),
                     terms: terms.parse().unwrap(),
                     ..Default::default()
                 },
             )
             .await
-            .unwrap_err();
-            assert!(matches!(err, RangerError::StateConflict), "{terms}");
+            .unwrap();
+            let titles: Vec<&str> = results.iter().map(|t| t.title.as_str()).collect();
+            assert_eq!(titles, ["i"], "{terms}");
         }
     }
 
