@@ -30,16 +30,20 @@ src/
 ├── lib.rs               # Library root
 ├── db.rs                # SQLite connection, migrations
 ├── error.rs             # Error types
+├── filter.rs            # Filter term language (`bug`, `project:x`, `state:ready`, `-term`)
 ├── key.rs               # jj-style key generation
-├── models.rs            # Data types (Task, Comment, Tag, Blocker)
+├── models.rs            # Data types (Task, Comment, Tag, State)
 ├── position.rs          # Lexicographic fractional indexing
+├── timestamp.rs         # UTC timestamp wrapper for sqlx and serde
 ├── ops/                 # CRUD operations per model
 └── bin/ranger/          # CLI binary
     ├── main.rs          # Entrypoint, clap setup, DB path resolution
     ├── app.rs           # `Ranger`: pool and resolved settings passed to every command
+    ├── completions.rs   # Dynamic shell completion of task keys
     ├── output.rs        # Human/JSON output helpers
     ├── skill.md         # Agent skill guide, printed by `ranger __internal skill`
     └── commands/        # One module per subcommand group
+docs/                    # User docs (tutorial, how-to, reference, explanation); plans/ holds design notes
 migrations/              # SQL schema
 tests/
 └── cli.rs               # End-to-end integration test
@@ -51,7 +55,7 @@ tests/
 - **Positioning**: Lexicographic string-based ordering, one global order across all tasks. Insert between two positions without renumbering.
 - **Single crate**: Library (`src/lib.rs`) and binary (`src/bin/ranger/`) in one crate. No workspace.
 - **Backlogs are tags**: A task is in a backlog when it carries that backlog's `project:<name>` tag. `position` lives directly on the `tasks` table.
-- **Subtasks are tasks**: `parent_id` on tasks — subtasks get full task capabilities.
+- **Flat task list**: No subtasks and no blocker or dependency edges. Both existed and were removed (migrations 005, 008, 011); record a dependency as a comment.
 - **Tags**: Free-form labels on tasks via a many-to-many join table (`task_tags`). Used for cross-cutting concerns like `web`, `cli`, `infra`. Filter tasks by tag with `--tag`.
 - **No compile-time checked queries**: Using `sqlx::query_as` with runtime binding, not `query_as!` macros. No need for `DATABASE_URL` at build time.
 - **Web UI browser targets**: Latest Firefox and Safari. Modern APIs (Popover, CSS anchor positioning) are fair game.
