@@ -21,6 +21,24 @@
         }
       ]
     },
+    "linux-aarch64": {
+      "size": 2690565,
+      "hash": "blake3",
+      "digest": "86b9c734e9d390e9570444e0d6990f99b14d0c550ee8a455e864174379c1d377",
+      "format": "tar.bz2",
+      "path": "grcov",
+      "providers": [
+        {
+          "url": "https://github.com/marco-c/grcov/releases/download/v0.10.7/grcov-aarch64-unknown-linux-musl.tar.bz2"
+        },
+        {
+          "type": "github-release",
+          "repo": "https://github.com/marco-c/grcov",
+          "tag": "v0.10.7",
+          "name": "grcov-aarch64-unknown-linux-musl.tar.bz2"
+        }
+      ]
+    },
     "linux-x86_64": {
       "size": 2966094,
       "hash": "blake3",
