@@ -64,7 +64,7 @@ The integration test (`tests/cli.rs`) exercises the full workflow via the compil
 
 ## Environment
 
-When installing system packages (`apt-get`), adding Rust components (`rustup component add`), or making any other system-level change, ask whether `.ramekin/Dockerfile` should be updated so the change persists across sessions.
+Tools come from the `flake.nix` dev shell, plus the DotSlash files in `bin/` (`grcov`, `just`, `zizmor`). Add a missing tool or Rust component there so it persists across sessions.
 
 ## Gotchas
 
