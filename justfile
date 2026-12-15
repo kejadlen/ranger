@@ -57,4 +57,4 @@ install:
 
 # Start dev server with auto-reload on changes
 serve:
-    fd -e rs -e css -e toml | entr -r cargo run -- serve --backlog {{env("RANGER_DEFAULT_BACKLOG", "ranger")}}
+    fd -e rs -e css -e toml | entr -r cargo run -- serve --default-filter {{quote(env("RANGER_DEFAULT_FILTER", "project:ranger"))}}
