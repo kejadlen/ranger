@@ -21,6 +21,24 @@
         }
       ]
     },
+    "linux-aarch64": {
+      "size": 2039731,
+      "hash": "blake3",
+      "digest": "af56aae3dd62aca7d350744be0647d63be00f7afe11208c05a565a52cb0d8690",
+      "format": "tar.gz",
+      "path": "just",
+      "providers": [
+        {
+          "url": "https://github.com/casey/just/releases/download/1.50.0/just-1.50.0-aarch64-unknown-linux-musl.tar.gz"
+        },
+        {
+          "type": "github-release",
+          "repo": "https://github.com/casey/just",
+          "tag": "1.50.0",
+          "name": "just-1.50.0-aarch64-unknown-linux-musl.tar.gz"
+        }
+      ]
+    },
     "linux-x86_64": {
       "size": 2247333,
       "hash": "blake3",
