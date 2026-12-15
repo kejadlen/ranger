@@ -78,6 +78,8 @@ Set `RANGER_DEFAULT_FILTER` (for example to `project:my-project`) to work within
 
 The database lives at `$XDG_DATA_HOME/ranger/ranger.db` by default. Override with `--db <path>` or `RANGER_DB` env var.
 
+For a guided walkthrough, follow the [tutorial](docs/tutorial.md). The [docs](docs/README.md) also have how-to guides, a reference for filters, ordering, and JSON output, and an explanation of the design.
+
 ### For Claude Code
 
 This repository doubles as a Claude Code plugin marketplace. Add it with `/plugin marketplace add kejadlen/ranger`, then install the `ranger` plugin to give an agent [the skill](skills/ranger/SKILL.md) that documents this workflow.
