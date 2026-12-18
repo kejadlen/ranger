@@ -58,17 +58,9 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    // The task verbs work bare (`ranger list`) and under the noun
-    // (`ranger task list`); both spellings parse into the same TaskCommands.
     #[command(flatten)]
-    TaskVerbs(commands::task::TaskCommands),
+    Task(commands::task::TaskCommands),
 
-    /// Manage tasks
-    #[command(visible_alias = "t")]
-    Task {
-        #[command(subcommand)]
-        command: commands::task::TaskCommands,
-    },
     /// Manage comments
     #[command(visible_alias = "c")]
     Comment {
@@ -128,8 +120,7 @@ fn main() -> miette::Result<()> {
             commands::internal::run(command);
             return Ok(());
         }
-        Some(Commands::TaskVerbs(command)) => Some(Runnable::Task(command)),
-        Some(Commands::Task { command }) => Some(Runnable::Task(command)),
+        Some(Commands::Task(command)) => Some(Runnable::Task(command)),
         Some(Commands::Comment { command }) => Some(Runnable::Comment(command)),
         Some(Commands::Tag { command }) => Some(Runnable::Tag(command)),
         Some(Commands::Serve { port }) => Some(Runnable::Serve { port }),

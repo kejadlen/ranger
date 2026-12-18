@@ -42,7 +42,7 @@ fn editor_exiting(dir: &std::path::Path, name: &str, code: u8) -> String {
 #[cfg(unix)]
 fn task_detail(db_path: &str, key: &str) -> serde_json::Value {
     let output = ranger(db_path)
-        .args(["task", "show", key, "--json"])
+        .args(["show", key, "--json"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -57,7 +57,6 @@ fn edit_without_flags_opens_editor() {
     let db_path = db.to_str().unwrap();
     ranger(db_path)
         .args([
-            "task",
             "create",
             "Original title",
             "--description",
@@ -66,10 +65,7 @@ fn edit_without_flags_opens_editor() {
         .assert()
         .success();
 
-    let output = ranger(db_path)
-        .args(["task", "list", "--json"])
-        .output()
-        .unwrap();
+    let output = ranger(db_path).args(["list", "--json"]).output().unwrap();
     let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     let key = tasks[0]["key"].as_str().unwrap().to_string();
 
@@ -82,7 +78,7 @@ fn edit_without_flags_opens_editor() {
     );
     ranger(db_path)
         .env("EDITOR", &editor)
-        .args(["task", "edit", &key[..4]])
+        .args(["edit", &key[..4]])
         .assert()
         .success()
         .stdout(predicates::str::contains("Edited title"));
@@ -98,7 +94,7 @@ fn edit_without_flags_opens_editor() {
     let editor = editor_writing(dir.path(), "title_only.sh", "Just a title\n");
     ranger(db_path)
         .env("EDITOR", &editor)
-        .args(["task", "edit", &key[..4]])
+        .args(["edit", &key[..4]])
         .assert()
         .success();
 
@@ -110,7 +106,7 @@ fn edit_without_flags_opens_editor() {
     let editor = editor_writing(dir.path(), "blank.sh", "\n   \n\n");
     ranger(db_path)
         .env("EDITOR", &editor)
-        .args(["task", "edit", &key[..4]])
+        .args(["edit", &key[..4]])
         .assert()
         .success();
 
@@ -121,7 +117,7 @@ fn edit_without_flags_opens_editor() {
     let editor = editor_exiting(dir.path(), "fail.sh", 1);
     ranger(db_path)
         .env("EDITOR", &editor)
-        .args(["task", "edit", &key[..4]])
+        .args(["edit", &key[..4]])
         .assert()
         .failure()
         .stderr(predicates::str::contains("fail.sh"));
@@ -132,7 +128,7 @@ fn edit_without_flags_opens_editor() {
     // Without $EDITOR there is nothing to open.
     ranger(db_path)
         .env_remove("EDITOR")
-        .args(["task", "edit", &key[..4]])
+        .args(["edit", &key[..4]])
         .assert()
         .failure()
         .stderr(predicates::str::contains("EDITOR"));
@@ -141,7 +137,7 @@ fn edit_without_flags_opens_editor() {
     let editor = editor_exiting(dir.path(), "unused.sh", 1);
     ranger(db_path)
         .env("EDITOR", &editor)
-        .args(["task", "edit", &key[..4], "--title", "Set by flag"])
+        .args(["edit", &key[..4], "--title", "Set by flag"])
         .assert()
         .success();
 
@@ -157,22 +153,19 @@ fn full_workflow() {
 
     // Create tasks (using RANGER_DEFAULT_FILTER)
     let output = ranger(db_path)
-        .args(["task", "create", "First task", "--state", "ready"])
+        .args(["create", "First task", "--state", "ready"])
         .output()
         .unwrap();
     assert!(output.status.success());
 
     let output = ranger(db_path)
-        .args(["task", "create", "Second task"])
+        .args(["create", "Second task"])
         .output()
         .unwrap();
     assert!(output.status.success());
 
     // List tasks (JSON) and verify ordering
-    let output = ranger(db_path)
-        .args(["task", "list", "--json"])
-        .output()
-        .unwrap();
+    let output = ranger(db_path).args(["list", "--json"]).output().unwrap();
     assert!(output.status.success());
     let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     let tasks = tasks.as_array().unwrap();
@@ -185,7 +178,7 @@ fn full_workflow() {
 
     // Edit task state
     let output = ranger(db_path)
-        .args(["task", "edit", &t1_key[..4], "--state", "in_progress"])
+        .args(["edit", &t1_key[..4], "--state", "in_progress"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -210,7 +203,7 @@ fn full_workflow() {
 
     // Show task (JSON) — verify all data present
     let output = ranger(db_path)
-        .args(["task", "show", &t2_key[..4], "--json"])
+        .args(["show", &t2_key[..4], "--json"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -219,19 +212,19 @@ fn full_workflow() {
 
     // Create two ready tasks and use edit --before to reposition within the same state
     let output = ranger(db_path)
-        .args(["task", "create", "Third task", "--state", "ready"])
+        .args(["create", "Third task", "--state", "ready"])
         .output()
         .unwrap();
     assert!(output.status.success());
 
     let output = ranger(db_path)
-        .args(["task", "create", "Fourth task", "--state", "ready"])
+        .args(["create", "Fourth task", "--state", "ready"])
         .output()
         .unwrap();
     assert!(output.status.success());
 
     let output = ranger(db_path)
-        .args(["task", "list", "--json", "--state", "ready"])
+        .args(["list", "--json", "--state", "ready"])
         .output()
         .unwrap();
     let ready_tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -254,7 +247,6 @@ fn full_workflow() {
     // Edit Fourth task: change title AND reposition before Third task
     let output = ranger(db_path)
         .args([
-            "task",
             "edit",
             &t4_key[..4],
             "--title",
@@ -270,7 +262,7 @@ fn full_workflow() {
 
     // Verify ordering within ready: Fourth should now be before Third
     let output = ranger(db_path)
-        .args(["task", "list", "--json", "--state", "ready"])
+        .args(["list", "--json", "--state", "ready"])
         .output()
         .unwrap();
     let ready_after: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -292,32 +284,26 @@ fn full_workflow() {
 
     // Delete a task
     let output = ranger(db_path)
-        .args(["task", "delete", &t2_key[..4], "--yes"])
+        .args(["delete", &t2_key[..4], "--yes"])
         .output()
         .unwrap();
     assert!(output.status.success());
 
     // Verify deletion
-    let output = ranger(db_path)
-        .args(["task", "list", "--json"])
-        .output()
-        .unwrap();
+    let output = ranger(db_path).args(["list", "--json"]).output().unwrap();
     assert!(output.status.success());
     let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(tasks.as_array().unwrap().len(), 3);
 
     // Rebalance
     ranger(db_path)
-        .args(["task", "rebalance"])
+        .args(["rebalance"])
         .assert()
         .success()
         .stdout(predicates::str::contains("Rebalanced"));
 
     // Verify ordering preserved after rebalance
-    let output = ranger(db_path)
-        .args(["task", "list", "--json"])
-        .output()
-        .unwrap();
+    let output = ranger(db_path).args(["list", "--json"]).output().unwrap();
     let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     let titles: Vec<&str> = tasks
         .as_array()
@@ -333,7 +319,7 @@ fn full_workflow() {
 
     // Archive a task
     let output = ranger(db_path)
-        .args(["task", "archive", &t1_key[..4]])
+        .args(["archive", &t1_key[..4]])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -341,16 +327,13 @@ fn full_workflow() {
     assert!(stdout.contains("Archived"));
 
     // Archived task hidden from default list
-    let output = ranger(db_path)
-        .args(["task", "list", "--json"])
-        .output()
-        .unwrap();
+    let output = ranger(db_path).args(["list", "--json"]).output().unwrap();
     let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(tasks.as_array().unwrap().len(), 2);
 
     // Visible with --archived
     let output = ranger(db_path)
-        .args(["task", "list", "--json", "--archived"])
+        .args(["list", "--json", "--archived"])
         .output()
         .unwrap();
     let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -358,7 +341,7 @@ fn full_workflow() {
 
     // Unarchive
     let output = ranger(db_path)
-        .args(["task", "unarchive", &t1_key[..4]])
+        .args(["unarchive", &t1_key[..4]])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -366,10 +349,7 @@ fn full_workflow() {
     assert!(stdout.contains("Unarchived"));
 
     // Back in default list
-    let output = ranger(db_path)
-        .args(["task", "list", "--json"])
-        .output()
-        .unwrap();
+    let output = ranger(db_path).args(["list", "--json"]).output().unwrap();
     let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(tasks.as_array().unwrap().len(), 3);
 
@@ -382,21 +362,21 @@ fn full_workflow() {
     // An empty default filter matches every task.
     let output = ranger(db_path)
         .env("RANGER_DEFAULT_FILTER", "")
-        .args(["task", "list", "--json"])
+        .args(["list", "--json"])
         .output()
         .unwrap();
     assert!(output.status.success());
 
     // Mark a task as done for the --done test
     let output = ranger(db_path)
-        .args(["task", "edit", &t1_key[..4], "--state", "done"])
+        .args(["edit", &t1_key[..4], "--state", "done"])
         .output()
         .unwrap();
     assert!(output.status.success());
 
     // Show done task — should include done_at timestamp
     let output = ranger(db_path)
-        .args(["task", "show", &t1_key[..4]])
+        .args(["show", &t1_key[..4]])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -408,7 +388,7 @@ fn full_workflow() {
 
     // JSON detail includes done_at
     let output = ranger(db_path)
-        .args(["task", "show", &t1_key[..4], "--json"])
+        .args(["show", &t1_key[..4], "--json"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -437,7 +417,7 @@ fn full_workflow() {
 
     // Show task includes tags
     let output = ranger(db_path)
-        .args(["task", "show", &t1_key[..4]])
+        .args(["show", &t1_key[..4]])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -448,7 +428,7 @@ fn full_workflow() {
 
     // Show task JSON includes tags
     let output = ranger(db_path)
-        .args(["task", "show", &t1_key[..4], "--json"])
+        .args(["show", &t1_key[..4], "--json"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -472,7 +452,7 @@ fn full_workflow() {
 
     // Filter tasks by tag
     let output = ranger(db_path)
-        .args(["task", "list", "--tag", "bug"])
+        .args(["list", "--tag", "bug"])
         .output()
         .unwrap();
     let stderr = String::from_utf8(output.stderr.clone()).unwrap();
@@ -482,7 +462,7 @@ fn full_workflow() {
 
     // Filter by terms, including a negated one
     let output = ranger(db_path)
-        .args(["task", "list", "--filter", "frontend -bug"])
+        .args(["list", "--filter", "frontend -bug"])
         .output()
         .unwrap();
     let stderr = String::from_utf8(output.stderr.clone()).unwrap();
@@ -491,7 +471,7 @@ fn full_workflow() {
     assert!(!stdout.contains("First task"));
 
     let output = ranger(db_path)
-        .args(["task", "list", "--filter", "frontend -bug"])
+        .args(["list", "--filter", "frontend -bug"])
         .output()
         .unwrap();
     let stderr = String::from_utf8(output.stderr).unwrap();
@@ -503,7 +483,6 @@ fn full_workflow() {
     // Creating under a filter adds its positive tags and first state
     let output = ranger(db_path)
         .args([
-            "task",
             "--filter",
             "project:ranger -bug state:ready",
             "create",
@@ -517,7 +496,7 @@ fn full_workflow() {
     let created: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(created["state"], "ready");
     let output = ranger(db_path)
-        .args(["task", "show", created["key"].as_str().unwrap(), "--json"])
+        .args(["show", created["key"].as_str().unwrap(), "--json"])
         .output()
         .unwrap();
     let detail: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -533,7 +512,6 @@ fn full_workflow() {
     // --state wins over the filter's state terms, on create and list alike
     let output = ranger(db_path)
         .args([
-            "task",
             "--filter",
             "-state:icebox",
             "create",
@@ -553,7 +531,6 @@ fn full_workflow() {
     assert_eq!(created["state"], "icebox");
     let output = ranger(db_path)
         .args([
-            "task",
             "list",
             "--filter",
             "-state:icebox",
@@ -580,7 +557,7 @@ fn full_workflow() {
 
     // An invalid term is an error
     let output = ranger(db_path)
-        .args(["task", "list", "--filter", "state:someday"])
+        .args(["list", "--filter", "state:someday"])
         .output()
         .unwrap();
     assert!(!output.status.success());
@@ -589,7 +566,7 @@ fn full_workflow() {
 
     // Filter by tag that no task has
     let output = ranger(db_path)
-        .args(["task", "list", "--tag", "nonexistent"])
+        .args(["list", "--tag", "nonexistent"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -605,7 +582,7 @@ fn full_workflow() {
 
     // Verify tag removed
     let output = ranger(db_path)
-        .args(["task", "show", &t1_key[..4]])
+        .args(["show", &t1_key[..4]])
         .output()
         .unwrap();
     let stdout = String::from_utf8(output.stdout).unwrap();
@@ -626,7 +603,7 @@ fn full_workflow() {
     // Dynamic completion of task keys
     let output = ranger(db_path)
         .env("COMPLETE", "fish")
-        .args(["--", "ranger", "task", "show", ""])
+        .args(["--", "ranger", "show", ""])
         .output()
         .unwrap();
     assert!(output.status.success(), "task key completion failed");
@@ -687,16 +664,23 @@ fn task_verbs_work_without_the_noun() {
     let key1 = tasks[0]["key"].as_str().unwrap().to_string();
     let key2 = tasks[1]["key"].as_str().unwrap().to_string();
 
-    // Read-only verbs give the same output as `task <verb>`.
+    // Aliases give the same output as the full verbs.
     for (args, alias) in [
-        (vec!["task", "list"], vec!["ls"]),
-        (vec!["task", "show", &key1], vec!["s", &key1]),
+        (vec!["list"], vec!["ls"]),
+        (vec!["show", &key1], vec!["s", &key1]),
     ] {
-        let noun = ranger(db_path).args(&args).output().unwrap();
+        let verb = ranger(db_path).args(&args).output().unwrap();
         let via_alias = ranger(db_path).args(&alias).output().unwrap();
-        assert!(noun.status.success());
-        assert_eq!(noun.stdout, via_alias.stdout);
+        assert!(verb.status.success());
+        assert_eq!(verb.stdout, via_alias.stdout);
     }
+
+    // The task noun is gone: `ranger task <verb>` is not a command.
+    ranger(db_path)
+        .args(["task", "list"])
+        .assert()
+        .failure()
+        .stderr(predicates::str::contains("unrecognized subcommand 'task'"));
 
     ranger(db_path)
         .args(["edit", &key1, "--state", "in_progress"])
@@ -759,7 +743,7 @@ fn empty_list_prints_note_on_stderr() {
 
     // Plain empty: note on stderr, stdout stays clean for pipes.
     let output = ranger(db_path)
-        .args(["task", "list", "--default-filter", "project:Empty"])
+        .args(["list", "--default-filter", "project:Empty"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -775,7 +759,6 @@ fn empty_list_prints_note_on_stderr() {
     // State filter: adjective form, with snake_case rendered as hyphenated.
     let output = ranger(db_path)
         .args([
-            "task",
             "list",
             "--default-filter",
             "project:Empty",
@@ -790,7 +773,6 @@ fn empty_list_prints_note_on_stderr() {
     );
     let output = ranger(db_path)
         .args([
-            "task",
             "list",
             "--default-filter",
             "project:Empty",
@@ -806,14 +788,7 @@ fn empty_list_prints_note_on_stderr() {
 
     // Tag filter only.
     let output = ranger(db_path)
-        .args([
-            "task",
-            "list",
-            "--default-filter",
-            "project:Empty",
-            "--tag",
-            "bug",
-        ])
+        .args(["list", "--default-filter", "project:Empty", "--tag", "bug"])
         .output()
         .unwrap();
     assert_eq!(
@@ -824,7 +799,6 @@ fn empty_list_prints_note_on_stderr() {
     // State + tag together.
     let output = ranger(db_path)
         .args([
-            "task",
             "list",
             "--default-filter",
             "project:Empty",
@@ -842,13 +816,7 @@ fn empty_list_prints_note_on_stderr() {
 
     // JSON mode keeps printing [] and emits no note.
     let output = ranger(db_path)
-        .args([
-            "task",
-            "list",
-            "--default-filter",
-            "project:Empty",
-            "--json",
-        ])
+        .args(["list", "--default-filter", "project:Empty", "--json"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -858,7 +826,7 @@ fn empty_list_prints_note_on_stderr() {
     // The all-tasks path (no backlog filter) on a DB whose only backlog is empty.
     let output = ranger(db_path)
         .env_remove("RANGER_DEFAULT_FILTER")
-        .args(["task", "list"])
+        .args(["list"])
         .output()
         .unwrap();
     assert_eq!(
@@ -873,7 +841,7 @@ fn empty_lists_other_commands() {
     let db = dir.path().join("test.db");
     let db_path = db.to_str().unwrap();
     let t1 = ranger(db_path)
-        .args(["task", "create", "Lonely task", "--json"])
+        .args(["create", "Lonely task", "--json"])
         .output()
         .unwrap();
     let t1_key: String = serde_json::from_slice::<serde_json::Value>(&t1.stdout).unwrap()["key"]
@@ -917,7 +885,6 @@ fn keys_resolve_outside_the_default_backlog() {
     let db_path = db.to_str().unwrap();
     let output = ranger(db_path)
         .args([
-            "task",
             "create",
             "Elsewhere",
             "--default-filter",
@@ -932,7 +899,7 @@ fn keys_resolve_outside_the_default_backlog() {
 
     // RANGER_DEFAULT_FILTER is Ranger, but the key still resolves.
     ranger(db_path)
-        .args(["task", "edit", key, "--title", "Found"])
+        .args(["edit", key, "--title", "Found"])
         .assert()
         .success();
     ranger(db_path)
@@ -949,7 +916,7 @@ fn create_without_a_filter_adds_no_tags() {
     let db = dir.path().join("test.db");
     let output = ranger(db.to_str().unwrap())
         .env_remove("RANGER_DEFAULT_FILTER")
-        .args(["task", "create", "Loose", "--json"])
+        .args(["create", "Loose", "--json"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -964,20 +931,13 @@ fn filters_narrow_the_default_filter() {
     let db = dir.path().join("test.db");
     let db_path = db.to_str().unwrap();
     ranger(db_path)
-        .args([
-            "--default-filter",
-            "project:Other",
-            "task",
-            "create",
-            "Here",
-        ])
+        .args(["--default-filter", "project:Other", "create", "Here"])
         .assert()
         .success();
     ranger(db_path)
         .args([
             "--default-filter",
             "project:Other",
-            "task",
             "create",
             "Bug",
             "--filter",
@@ -995,13 +955,7 @@ fn filters_narrow_the_default_filter() {
             .map(|t| t["title"].as_str().unwrap().to_string())
             .collect()
     };
-    let other = [
-        "--default-filter",
-        "project:Other",
-        "task",
-        "list",
-        "--json",
-    ];
+    let other = ["--default-filter", "project:Other", "list", "--json"];
     assert_eq!(titles(&other), ["Here", "Bug"]);
     // --filter narrows the default rather than replacing it.
     assert_eq!(
@@ -1009,7 +963,7 @@ fn filters_narrow_the_default_filter() {
         ["Bug"]
     );
     // The default here is project:Ranger, which has no tasks.
-    assert!(titles(&["task", "list", "--json", "--filter", "bug"]).is_empty());
+    assert!(titles(&["list", "--json", "--filter", "bug"]).is_empty());
 }
 
 #[test]
@@ -1042,13 +996,13 @@ fn legacy_default_backlog_still_works_with_a_warning() {
             .unwrap()
     };
 
-    let output = legacy(&["task", "create", "Still here", "--json"]);
+    let output = legacy(&["create", "Still here", "--json"]);
     assert!(output.status.success());
     assert!(String::from_utf8(output.stderr).unwrap().contains(
         "warning: RANGER_DEFAULT_BACKLOG is deprecated; set RANGER_DEFAULT_FILTER=project:Old instead"
     ));
 
-    let output = legacy(&["task", "list", "--json"]);
+    let output = legacy(&["list", "--json"]);
     let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(tasks[0]["title"], "Still here");
 }
@@ -1064,12 +1018,12 @@ fn task_list_groups_tasks_under_state_headers() {
         ("Now", "in_progress"),
     ] {
         ranger(db_path)
-            .args(["task", "create", title, "--state", state])
+            .args(["create", title, "--state", state])
             .assert()
             .success();
     }
 
-    let output = ranger(db_path).args(["task", "list"]).output().unwrap();
+    let output = ranger(db_path).args(["list"]).output().unwrap();
     assert!(output.status.success());
     // Keys are random, so drop them and keep the headers and titles.
     let lines: Vec<String> = String::from_utf8(output.stdout)
@@ -1101,7 +1055,7 @@ fn task_list_shows_tags_the_filter_does_not_require() {
     let db = dir.path().join("test.db");
     let db_path = db.to_str().unwrap();
     let output = ranger(db_path)
-        .args(["--json", "task", "create", "Tagged"])
+        .args(["--json", "create", "Tagged"])
         .output()
         .unwrap();
     let task: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -1118,11 +1072,11 @@ fn task_list_shows_tags_the_filter_does_not_require() {
         assert!(output.status.success());
         String::from_utf8(output.stdout).unwrap()
     };
-    let shown = stdout(&["task", "list"]);
+    let shown = stdout(&["list"]);
     assert!(shown.contains("Tagged #bug #web"), "{shown}");
     assert!(!shown.contains("project:Ranger"), "{shown}");
 
-    let shown = stdout(&["task", "list", "--tag", "web"]);
+    let shown = stdout(&["list", "--tag", "web"]);
     assert!(shown.contains("Tagged #bug\n"), "{shown}");
 }
 
@@ -1132,14 +1086,14 @@ fn task_list_announces_the_default_filter() {
     let db = dir.path().join("test.db");
     let db_path = db.to_str().unwrap();
     ranger(db_path)
-        .args(["task", "create", "Buggy", "--filter", "bug"])
+        .args(["create", "Buggy", "--filter", "bug"])
         .assert()
         .success();
 
     // The banner rides stderr so stdout stays clean for pipes, and it shows
     // the default filter, not the --filter narrowing.
     let output = ranger(db_path)
-        .args(["task", "list", "--filter", "bug"])
+        .args(["list", "--filter", "bug"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -1150,16 +1104,13 @@ fn task_list_announces_the_default_filter() {
     assert!(String::from_utf8(output.stdout).unwrap().contains("Buggy"));
 
     // --json emits no banner.
-    let output = ranger(db_path)
-        .args(["task", "list", "--json"])
-        .output()
-        .unwrap();
+    let output = ranger(db_path).args(["list", "--json"]).output().unwrap();
     assert!(String::from_utf8(output.stderr).unwrap().is_empty());
 
     // No default filter, no banner.
     let output = ranger(db_path)
         .env_remove("RANGER_DEFAULT_FILTER")
-        .args(["task", "list"])
+        .args(["list"])
         .output()
         .unwrap();
     assert!(String::from_utf8(output.stderr).unwrap().is_empty());

@@ -6,7 +6,7 @@ All work must correspond to a task in the backlog. If the user asks for somethin
 
 ## Quick Reference
 
-Commands use `ranger <verb>` structure. Task verbs are top-level: `create` (alias `new`), `list` (`ls`), `show` (`s`), `edit` (`e`), `move` (`mv`), `delete` (`del`), `archive`, `unarchive`, `rebalance`. The nouns still work too — `ranger task <verb>`, `ranger comment <verb>`, `ranger tag <verb>` — with aliases `t`, `c`, `g`.
+Commands use `ranger <verb>` structure. Task verbs are top-level: `create` (alias `new`), `list` (`ls`), `show` (`s`), `edit` (`e`), `move` (`mv`), `delete` (`del`), `archive`, `unarchive`, `rebalance`. `comment` and `tag` take a subcommand, with aliases `c` and `g`.
 
 ```bash
 # Projects are `project:<name>` tags; there's no separate backlog command
@@ -49,7 +49,7 @@ ranger tag prune                             # Remove tags no longer attached to
 
 Task states for `--state`: `icebox`, `ready`, `in_progress`, `done`. On `create` and `list`, `--state` replaces any `state:` terms in the filter, so `--state icebox` works under a default filter of `-state:done`.
 
-`ranger task <verb>` and `ranger <verb>` are the same command — the noun spelling exists for muscle memory. Add `--json` to any command for machine-readable output.
+Add `--json` to any command for machine-readable output.
 
 Ranger has no blocker or dependency model — there is no `ranger blocker`. Record a blocker as a comment on the task.
 

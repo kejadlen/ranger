@@ -25,7 +25,7 @@ Task verbs are top-level commands; `comment` and `tag` take a subcommand.
 | `tag prune` | | List tags with no tasks; `--apply` deletes them |
 | `serve` | | Start the web board; `--port` defaults to 3000 |
 
-Each task verb also works under its noun: `ranger task list` is `ranger list`. The nouns have aliases: `t` for `task`, `c` for `comment`, `g` for `tag`. `ranger` with no command runs `list`.
+`comment` and `tag` have aliases: `c` and `g`. `ranger` with no command runs `list`.
 
 ## Global options
 

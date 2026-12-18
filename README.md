@@ -72,7 +72,7 @@ ranger comment add <key> "Started working on this"
 ranger show <key>
 ```
 
-Task verbs run bare (`ranger list`) or with their noun (`ranger task list`) — same command either way. Use `--json` on any command for machine-readable output. A project is a `project:<name>` tag. Tasks are referenced by key prefix — type just enough characters to be unique.
+Task verbs run bare — `ranger list`, `ranger create`, `ranger show`. Use `--json` on any command for machine-readable output. A project is a `project:<name>` tag. Tasks are referenced by key prefix — type just enough characters to be unique.
 
 Set `RANGER_DEFAULT_FILTER` (for example to `project:my-project`) to work within those terms on every command. `--filter` narrows it.
 
