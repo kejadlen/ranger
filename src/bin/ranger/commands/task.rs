@@ -68,8 +68,6 @@ impl PositionAnchors {
 
 #[derive(Subcommand)]
 pub enum TaskCommands {
-    /// Respace every task's position, keeping their order
-    Rebalance,
     /// Create a new task
     #[command(visible_alias = "new")]
     Create {
@@ -156,6 +154,9 @@ pub enum TaskCommands {
         #[arg(add = ArgValueCompleter::new(completions::complete_task_keys))]
         key: String,
     },
+
+    /// Respace every task's position, keeping their order
+    Rebalance,
 }
 
 pub async fn run(ranger: &Ranger, command: TaskCommands) -> Result<(), Error> {

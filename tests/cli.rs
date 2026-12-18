@@ -629,23 +629,35 @@ fn task_verbs_work_without_the_noun() {
     let db = dir.path().join("test.db");
     let db_path = db.to_str().unwrap();
 
-    // The verbs are top-level commands, listed in --help.
+    // The verbs are top-level commands, listed in --help, and `task` is not.
     let output = ranger(db_path).args(["--help"]).output().unwrap();
     assert!(output.status.success());
     let help = String::from_utf8(output.stdout).unwrap();
-    for verb in [
-        "create",
-        "list",
-        "show",
-        "edit",
-        "move",
-        "archive",
-        "unarchive",
-        "delete",
-        "rebalance",
-    ] {
-        assert!(help.contains(verb), "ranger --help should list {verb}");
-    }
+    let commands: Vec<&str> = help
+        .lines()
+        .skip_while(|line| *line != "Commands:")
+        .skip(1)
+        .take_while(|line| !line.is_empty())
+        .filter_map(|line| line.split_whitespace().next())
+        .collect();
+    assert_eq!(
+        commands,
+        [
+            "create",
+            "list",
+            "show",
+            "edit",
+            "move",
+            "delete",
+            "archive",
+            "unarchive",
+            "rebalance",
+            "comment",
+            "tag",
+            "serve",
+            "help",
+        ]
+    );
 
     // Bare verbs and their aliases run.
     ranger(db_path)
