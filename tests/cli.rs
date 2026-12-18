@@ -647,7 +647,7 @@ fn task_verbs_work_without_the_noun() {
         assert!(help.contains(verb), "ranger --help should list {verb}");
     }
 
-    // Bare verbs and their aliases take the same arguments as `task <verb>`.
+    // Bare verbs and their aliases run.
     ranger(db_path)
         .args(["create", "First task", "--state", "ready"])
         .assert()

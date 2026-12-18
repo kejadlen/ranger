@@ -9,7 +9,7 @@ use ranger::filter::Filter;
 pub struct Ranger {
     pub pool: SqlitePool,
     /// The default filter from `RANGER_DEFAULT_FILTER`/`--default-filter`,
-    /// before `--filter` narrows it. `task list` announces it so the
+    /// before `--filter` narrows it. `list` announces it so the
     /// standing scope is visible.
     pub default_filter: Filter,
     /// The default filter narrowed by `--filter`. Commands work within it,
@@ -17,7 +17,7 @@ pub struct Ranger {
     pub filter: Filter,
     /// Print JSON instead of human-readable output.
     pub json: bool,
-    /// `$EDITOR`, for `task edit` with no field flags.
+    /// `$EDITOR`, for `edit` with no field flags.
     pub editor: Option<String>,
 }
 

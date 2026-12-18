@@ -381,7 +381,7 @@ pub async fn run(ranger: &Ranger, command: TaskCommands) -> Result<(), Error> {
     Ok(())
 }
 
-/// Describe an empty `task list` result, echoing the filters that were applied.
+/// Describe an empty `list` result, echoing the filters that were applied.
 fn empty_task_note(filter: &ListFilter) -> String {
     let mut note = String::from("No ");
     if let Some(state) = &filter.state {
