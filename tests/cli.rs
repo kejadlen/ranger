@@ -3,7 +3,7 @@ use assert_cmd::cargo::cargo_bin_cmd;
 use tempfile::tempdir;
 
 fn ranger(db_path: &str) -> Command {
-    let mut cmd = Command::from(cargo_bin_cmd!("ranger"));
+    let mut cmd = cargo_bin_cmd!("ranger");
     cmd.env("RANGER_DB", db_path);
     cmd.env("RANGER_DEFAULT_FILTER", "project:Ranger");
     // Keep the developer's shell settings out of the tests.
