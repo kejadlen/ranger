@@ -647,6 +647,109 @@ fn full_workflow() {
 }
 
 #[test]
+fn task_verbs_work_without_the_noun() {
+    let dir = tempdir().unwrap();
+    let db = dir.path().join("test.db");
+    let db_path = db.to_str().unwrap();
+
+    // The verbs are top-level commands, listed in --help.
+    let output = ranger(db_path).args(["--help"]).output().unwrap();
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    for verb in [
+        "create",
+        "list",
+        "show",
+        "edit",
+        "move",
+        "archive",
+        "unarchive",
+        "delete",
+        "rebalance",
+    ] {
+        assert!(help.contains(verb), "ranger --help should list {verb}");
+    }
+
+    // Bare verbs and their aliases take the same arguments as `task <verb>`.
+    ranger(db_path)
+        .args(["create", "First task", "--state", "ready"])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("First task"));
+    ranger(db_path)
+        .args(["new", "Second task", "--state", "ready"])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("Second task"));
+
+    let output = ranger(db_path).args(["list", "--json"]).output().unwrap();
+    let tasks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let key1 = tasks[0]["key"].as_str().unwrap().to_string();
+    let key2 = tasks[1]["key"].as_str().unwrap().to_string();
+
+    // Read-only verbs give the same output as `task <verb>`.
+    for (args, alias) in [
+        (vec!["task", "list"], vec!["ls"]),
+        (vec!["task", "show", &key1], vec!["s", &key1]),
+    ] {
+        let noun = ranger(db_path).args(&args).output().unwrap();
+        let via_alias = ranger(db_path).args(&alias).output().unwrap();
+        assert!(noun.status.success());
+        assert_eq!(noun.stdout, via_alias.stdout);
+    }
+
+    ranger(db_path)
+        .args(["edit", &key1, "--state", "in_progress"])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("in_progress"));
+    ranger(db_path)
+        .args(["e", &key1, "--state", "ready"])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("ready"));
+
+    ranger(db_path)
+        .args(["move", &key1, "-B", &key2])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("Moved"));
+    ranger(db_path)
+        .args(["mv", &key1, "-A", &key2])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("Moved"));
+
+    ranger(db_path)
+        .args(["archive", &key1])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("Archived"));
+    ranger(db_path)
+        .args(["unarchive", &key1])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("Unarchived"));
+
+    ranger(db_path)
+        .args(["rebalance"])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("Rebalanced"));
+
+    ranger(db_path)
+        .args(["delete", &key1, "--yes"])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("Deleted"));
+    ranger(db_path)
+        .args(["del", &key2, "--yes"])
+        .assert()
+        .success()
+        .stdout(predicates::str::contains("Deleted"));
+}
+
+#[test]
 fn empty_list_prints_note_on_stderr() {
     let dir = tempdir().unwrap();
     let db = dir.path().join("test.db");

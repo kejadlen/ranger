@@ -30,7 +30,7 @@ Every task has a single position in one global order, whatever its state or tags
 
 A global order means a project view and a tag view of the same tasks always agree on which comes first. It also means positions never need reconciling when a task gains or loses a tag.
 
-Positions are strings compared alphabetically, so a task can always be placed between two others by picking a string between theirs, without renumbering anything. The strings grow as you insert into the same gap repeatedly; `task rebalance` respaces them.
+Positions are strings compared alphabetically, so a task can always be placed between two others by picking a string between theirs, without renumbering anything. The strings grow as you insert into the same gap repeatedly; `rebalance` respaces them.
 
 ## Why state changes move tasks
 

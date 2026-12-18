@@ -19,7 +19,7 @@ Ranger creates the file the first time you run a command.
 Create the first task:
 
 ```sh
-ranger task create "Pick a paint color" --filter project:house
+ranger create "Pick a paint color" --filter project:house
 ```
 
 You should see a line like this:
@@ -37,20 +37,20 @@ Notice the task landed in `icebox`: new tasks start there, as ideas you haven't 
 Add two tasks you know you'll do. `--state ready` puts them straight into the ready queue:
 
 ```sh
-ranger task create "Buy paint" --filter project:house --state ready
-ranger task create "Patch the drywall" --filter project:house --state ready
+ranger create "Buy paint" --filter project:house --state ready
+ranger create "Patch the drywall" --filter project:house --state ready
 ```
 
 A filter can carry a state too. This does the same thing as `--state ready`:
 
 ```sh
-ranger task create "Paint the hallway" --filter "project:house state:ready"
+ranger create "Paint the hallway" --filter "project:house state:ready"
 ```
 
 Now list the project:
 
 ```sh
-ranger task list --filter project:house
+ranger list --filter project:house
 ```
 
 ```
@@ -71,7 +71,7 @@ Typing `--filter project:house` on every command gets old. Set it once:
 
 ```sh
 export RANGER_DEFAULT_FILTER=project:house
-ranger task list
+ranger list
 ```
 
 ```
@@ -94,7 +94,7 @@ The `[filter]` header reminds you which filter is in effect. Every command from 
 The drywall needs patching before you buy paint, so it should be first. Move it before "Buy paint", typing your own key prefixes in place of `l` and `r`:
 
 ```sh
-ranger task move l -B r
+ranger move l -B r
 ```
 
 ```
@@ -108,7 +108,7 @@ Moved lvmzrnlu Patch the drywall
 You've decided to pick the color after all. Move it to ready:
 
 ```sh
-ranger task edit z --state ready
+ranger edit z --state ready
 ```
 
 It's a quick task, so tag it:
@@ -122,9 +122,9 @@ ranger tag add z quick
 Start on the drywall:
 
 ```sh
-ranger task edit l --state in_progress
+ranger edit l --state in_progress
 ranger comment add l "Needs a second coat of spackle"
-ranger task list
+ranger list
 ```
 
 ```
@@ -151,8 +151,8 @@ Notice three things:
 Mark the drywall done and look at it:
 
 ```sh
-ranger task edit l --state done
-ranger task show l
+ranger edit l --state done
+ranger show l
 ```
 
 ```
@@ -175,8 +175,8 @@ Ranger recorded when the task was finished, and your comment is there below the 
 You've decided someone else is picking the color. Archive the task instead of deleting it, so it stays on record:
 
 ```sh
-ranger task archive z
-ranger task list
+ranger archive z
+ranger list
 ```
 
 ```
@@ -191,7 +191,7 @@ ranger task list
   lvmzrnlu Patch the drywall
 ```
 
-The archived task is gone from the list. `ranger task list --archived` shows it again.
+The archived task is gone from the list. `ranger list --archived` shows it again.
 
 ## See the board
 
@@ -201,7 +201,7 @@ Start the web server:
 ranger serve
 ```
 
-Open <http://localhost:3000>. You'll see the same tasks as a board, with columns for the backlog, the icebox, and done. Drag "Paint the hallway" above "Buy paint" and then run `ranger task list` in another terminal: the order changed there too. Press Ctrl-C to stop the server.
+Open <http://localhost:3000>. You'll see the same tasks as a board, with columns for the backlog, the icebox, and done. Drag "Paint the hallway" above "Buy paint" and then run `ranger list` in another terminal: the order changed there too. Press Ctrl-C to stop the server.
 
 ## What you've done
 

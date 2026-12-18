@@ -58,17 +58,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    // The task verbs work bare (`ranger list`) and under the noun
+    // (`ranger task list`); both spellings parse into the same TaskCommands.
     #[command(flatten)]
-    Db(DbCommands),
-    #[command(name = "__internal", hide = true)]
-    Internal {
-        #[command(subcommand)]
-        command: commands::internal::InternalCommands,
-    },
-}
+    TaskVerbs(commands::task::TaskCommands),
 
-#[derive(Subcommand)]
-enum DbCommands {
     /// Manage tasks
     #[command(visible_alias = "t")]
     Task {
@@ -93,6 +87,19 @@ enum DbCommands {
         #[arg(long, default_value_t = 3000)]
         port: u16,
     },
+    #[command(name = "__internal", hide = true)]
+    Internal {
+        #[command(subcommand)]
+        command: commands::internal::InternalCommands,
+    },
+}
+
+/// A parsed command that needs the database, in the shape its handler takes.
+enum Runnable {
+    Task(commands::task::TaskCommands),
+    Comment(commands::comment::CommentCommands),
+    Tag(commands::tag::TagCommands),
+    Serve { port: u16 },
 }
 
 fn resolve_db_path(cli_path: Option<PathBuf>) -> PathBuf {
@@ -121,7 +128,11 @@ fn main() -> miette::Result<()> {
             commands::internal::run(command);
             return Ok(());
         }
-        Some(Commands::Db(command)) => Some(command),
+        Some(Commands::TaskVerbs(command)) => Some(Runnable::Task(command)),
+        Some(Commands::Task { command }) => Some(Runnable::Task(command)),
+        Some(Commands::Comment { command }) => Some(Runnable::Comment(command)),
+        Some(Commands::Tag { command }) => Some(Runnable::Tag(command)),
+        Some(Commands::Serve { port }) => Some(Runnable::Serve { port }),
         None => None,
     };
 
@@ -151,7 +162,7 @@ async fn async_main(
     default_filter: ranger::filter::Filter,
     filter: ranger::filter::Filter,
     json: bool,
-    command: Option<DbCommands>,
+    command: Option<Runnable>,
 ) -> miette::Result<()> {
     let ranger = app::Ranger {
         pool: ranger::db::connect(&db_path).await?,
@@ -162,16 +173,16 @@ async fn async_main(
     };
 
     match command {
-        Some(DbCommands::Task { command }) => {
+        Some(Runnable::Task(command)) => {
             commands::task::run(&ranger, command).await?;
         }
-        Some(DbCommands::Comment { command }) => {
+        Some(Runnable::Comment(command)) => {
             commands::comment::run(&ranger, command).await?;
         }
-        Some(DbCommands::Tag { command }) => {
+        Some(Runnable::Tag(command)) => {
             commands::tag::run(&ranger, command).await?;
         }
-        Some(DbCommands::Serve { port }) => {
+        Some(Runnable::Serve { port }) => {
             commands::serve::run(&ranger, port).await?;
         }
         None => {

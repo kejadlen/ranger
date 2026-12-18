@@ -10,19 +10,19 @@ A project is a `project:<name>` tag. To make every command work inside one, set 
 export RANGER_DEFAULT_FILTER=project:my-project
 ```
 
-With that set, `task list` shows only the project's tasks, new tasks get the `project:my-project` tag, and short key prefixes resolve among the project's tasks first.
+With that set, `list` shows only the project's tasks, new tasks get the `project:my-project` tag, and short key prefixes resolve among the project's tasks first.
 
 To narrow further for one command, add `--filter`. It adds to the default filter:
 
 ```sh
-ranger task list --filter bug         # project:my-project bug
-ranger task list --filter -bug        # project:my-project -bug
+ranger list --filter bug         # project:my-project bug
+ranger list --filter -bug        # project:my-project -bug
 ```
 
 To step outside the default filter for one command, set it to empty:
 
 ```sh
-RANGER_DEFAULT_FILTER= ranger task list
+RANGER_DEFAULT_FILTER= ranger list
 ```
 
 `--filter` can't widen the default filter, only narrow it.
@@ -39,20 +39,20 @@ Without `--all`, `tag list` shows only the tags used by tasks that match the cur
 
 ## Create a task in position
 
-`-B` (before) and `-A` (after) work on `task create` and `task edit`, not just `task move`:
+`-B` (before) and `-A` (after) work on `create` and `edit`, not just `move`:
 
 ```sh
-ranger task create "Fix the login bug" --state ready -B <top-key>
+ranger create "Fix the login bug" --state ready -B <top-key>
 ```
 
 The anchor task must be in the same state as the task you're placing. To put a task at the top of the ready queue, anchor it before the current top task; there's no `--top` flag.
 
 ## Edit a task's title and description together
 
-Run `task edit` with no flags to open the task in `$EDITOR`:
+Run `edit` with no flags to open the task in `$EDITOR`:
 
 ```sh
-ranger task edit <key>
+ranger edit <key>
 ```
 
 The first line is the title, and everything after it is the description. Save and quit to apply the change.
@@ -73,15 +73,15 @@ EOF
 ## Choose between done, archive, and delete
 
 - **Done** is for finished work. It records the finish time.
-- **Archive** is for work you won't do: rejected ideas, or tasks replaced by smaller ones. The task, its comments, and its tags stay in the database, and `task unarchive` brings it back. Leave a comment saying why before you archive.
+- **Archive** is for work you won't do: rejected ideas, or tasks replaced by smaller ones. The task, its comments, and its tags stay in the database, and `unarchive` brings it back. Leave a comment saying why before you archive.
 - **Delete** is for mistakes, such as a duplicate or a task in the wrong project. It removes the task with its comments and tag links, and it can't be undone.
 
 ```sh
 ranger comment add <key> "Superseded by <other-key>"
-ranger task archive <key>
+ranger archive <key>
 ```
 
-`task delete` asks for confirmation. Pass `--yes` to skip it in scripts.
+`delete` asks for confirmation. Pass `--yes` to skip it in scripts.
 
 ## Clean up unused tags
 
@@ -111,7 +111,7 @@ The server listens on every network interface and has no login, so anyone who ca
 Add `--json` to any command:
 
 ```sh
-ranger --json task list --state ready | jq -r '.[].title'
+ranger --json list --state ready | jq -r '.[].title'
 ```
 
 See [JSON output](reference.md#json-output) for the shapes.

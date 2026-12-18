@@ -4,6 +4,10 @@ description: Use when managing tasks with the ranger CLI — creating backlogs, 
 allowed-tools:
   - Bash(ranger)
   - Bash(ranger __internal skill *)
+  - Bash(ranger list *)
+  - Bash(ranger ls *)
+  - Bash(ranger show *)
+  - Bash(ranger s *)
   - Bash(ranger task list *)
   - Bash(ranger task ls *)
   - Bash(ranger t list *)

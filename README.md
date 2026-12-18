@@ -63,16 +63,16 @@ cargo run --bin ranger -- <command>
 ### Quick start
 
 ```
-ranger task create "First thing to do" --filter project:my-project
-ranger task create "Second thing" --filter project:my-project --state ready
-ranger task list --filter project:my-project
+ranger create "First thing to do" --filter project:my-project
+ranger create "Second thing" --filter project:my-project --state ready
+ranger list --filter project:my-project
 ranger tag add <key> urgent
-ranger task edit <key> --state in_progress
+ranger edit <key> --state in_progress
 ranger comment add <key> "Started working on this"
-ranger task show <key>
+ranger show <key>
 ```
 
-Use `--json` on any command for machine-readable output. A project is a `project:<name>` tag. Tasks are referenced by key prefix — type just enough characters to be unique.
+Task verbs run bare (`ranger list`) or with their noun (`ranger task list`) — same command either way. Use `--json` on any command for machine-readable output. A project is a `project:<name>` tag. Tasks are referenced by key prefix — type just enough characters to be unique.
 
 Set `RANGER_DEFAULT_FILTER` (for example to `project:my-project`) to work within those terms on every command. `--filter` narrows it.
 

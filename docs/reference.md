@@ -1,20 +1,22 @@
 # Reference
 
-`ranger --help` and `ranger <command> <subcommand> --help` list every flag. This page covers the rules behind them.
+`ranger --help` and each command's `--help` list every flag. This page covers the rules behind them.
 
 ## Commands
 
+Task verbs are top-level commands; `comment` and `tag` take a subcommand.
+
 | Command | Aliases | Does |
 |---|---|---|
-| `task create <title>` | `new` | Create a task |
-| `task list` | `ls` | List tasks, grouped by state |
-| `task show <key>` | `s` | Show a task with its tags and comments |
-| `task edit <key>` | `e` | Change title, description, state, or position; with no flags, open `$EDITOR` |
-| `task move <key>` | `mv` | Change position; needs `-B` or `-A` |
-| `task archive <key>` | | Hide a task from lists and the board |
-| `task unarchive <key>` | | Undo `archive` |
-| `task delete <key>` | `del` | Delete a task, its comments, and its tag links; asks first unless `--yes` |
-| `task rebalance` | | Respace every task's position, keeping the order |
+| `create <title>` | `new` | Create a task |
+| `list` | `ls` | List tasks, grouped by state |
+| `show <key>` | `s` | Show a task with its tags and comments |
+| `edit <key>` | `e` | Change title, description, state, or position; with no flags, open `$EDITOR` |
+| `move <key>` | `mv` | Change position; needs `-B` or `-A` |
+| `archive <key>` | | Hide a task from lists and the board |
+| `unarchive <key>` | | Undo `archive` |
+| `delete <key>` | `del` | Delete a task, its comments, and its tag links; asks first unless `--yes` |
+| `rebalance` | | Respace every task's position, keeping the order |
 | `comment add <key> <body>` | `a` | Add a comment |
 | `comment list <key>` | `ls` | List a task's comments, oldest first |
 | `tag add <key> <tag>` | | Tag a task, creating the tag if new; one tag per call |
@@ -23,7 +25,7 @@
 | `tag prune` | | List tags with no tasks; `--apply` deletes them |
 | `serve` | | Start the web board; `--port` defaults to 3000 |
 
-The nouns have aliases too: `t` for `task`, `c` for `comment`, `g` for `tag`. `ranger` with no command runs `task list`.
+Each task verb also works under its noun: `ranger task list` is `ranger list`. The nouns have aliases: `t` for `task`, `c` for `comment`, `g` for `tag`. `ranger` with no command runs `list`.
 
 ## Global options
 
@@ -37,7 +39,7 @@ These work on every command.
 | `--json` | | Print JSON instead of text |
 | `--color <when>` | `NO_COLOR`, `TERM=dumb` | `auto` (default), `always`, or `never`. `auto` colors a terminal unless `NO_COLOR` is set or `TERM` is `dumb` |
 
-`task edit` with no field flags reads `EDITOR`. `RANGER_DEFAULT_BACKLOG` is deprecated: when `RANGER_DEFAULT_FILTER` is unset, its value `<name>` becomes the default filter `project:<name>`, with a warning.
+`edit` with no field flags reads `EDITOR`. `RANGER_DEFAULT_BACKLOG` is deprecated: when `RANGER_DEFAULT_FILTER` is unset, its value `<name>` becomes the default filter `project:<name>`, with a warning.
 
 ## Filters
 
@@ -56,8 +58,8 @@ Each command uses the filter differently:
 
 | Command | Effect |
 |---|---|
-| `task list` | Shows matching tasks, minus archived ones unless `--archived`. `--state` replaces any `state:` terms; `--tag` adds a tag term |
-| `task create` | Adds every positive tag term to the new task. Takes the first positive `state:` term as its state unless `--state` is given |
+| `list` | Shows matching tasks, minus archived ones unless `--archived`. `--state` replaces any `state:` terms; `--tag` adds a tag term |
+| `create` | Adds every positive tag term to the new task. Takes the first positive `state:` term as its state unless `--state` is given |
 | `tag list` | Shows tags used by matching tasks |
 | `serve` | Sets the board's filter when the URL has no `?filter=` |
 | Every command that takes a key | Resolves the key among matching tasks first (see [Keys](#keys)) |
@@ -86,7 +88,7 @@ The `project` key has one special use: the board's menu lists every `project:` t
 | `in_progress` | Being worked on |
 | `done` | Finished |
 
-Setting a task to `done` records the current time as its done time, shown as `Done:` in `task show` and `done_at` in JSON. Setting any other state clears it.
+Setting a task to `done` records the current time as its done time, shown as `Done:` in `show` and `done_at` in JSON. Setting any other state clears it.
 
 ## Keys
 
@@ -98,9 +100,9 @@ Text output shows the first 8 letters of a key. With color on, the shortest uniq
 
 ## Ordering
 
-All tasks share one global order. `task list` and the board show tasks in this order within each state. States appear in the order `in_progress`, `ready`, `icebox`, `done`.
+All tasks share one global order. `list` and the board show tasks in this order within each state. States appear in the order `in_progress`, `ready`, `icebox`, `done`.
 
-When a filter has a positive `state:done` term, `task list` orders by done time, oldest first, instead.
+When a filter has a positive `state:done` term, `list` orders by done time, oldest first, instead.
 
 | Event | New position |
 |---|---|
@@ -113,11 +115,11 @@ When a filter has a positive `state:done` term, `task list` orders by done time,
 
 A `-B` or `-A` anchor must be in the same state as the moved task; otherwise the command fails with `can't move <state> task relative to <state> task`. With `--state` and `-B`/`-A` together, the state changes first.
 
-Positions are strings that sort in order. Inserting between two tasks never renumbers others, but positions grow longer over time; `task rebalance` shortens them.
+Positions are strings that sort in order. Inserting between two tasks never renumbers others, but positions grow longer over time; `rebalance` shortens them.
 
 ## Archived tasks
 
-Archived tasks are hidden from `task list` (unless `--archived`) and from the board. They keep their state, tags, and comments, and their keys still resolve.
+Archived tasks are hidden from `list` (unless `--archived`) and from the board. They keep their state, tags, and comments, and their keys still resolve.
 
 ## Web server
 
@@ -157,10 +159,10 @@ A tag is `{"id", "name", "key", "value"}`. A comment is `{"id", "task_id", "body
 
 | Command | Prints |
 |---|---|
-| `task create`, `edit`, `move`, `archive`, `unarchive`, `delete` | The task |
-| `task list` | An array of tasks |
-| `task show` | `{"task": <task>, "comments": [...], "tags": [...]}` |
-| `task rebalance` | `{"rebalanced": <count>}` |
+| `create`, `edit`, `move`, `archive`, `unarchive`, `delete` | The task |
+| `list` | An array of tasks |
+| `show` | `{"task": <task>, "comments": [...], "tags": [...]}` |
+| `rebalance` | `{"rebalanced": <count>}` |
 | `comment add` | The comment |
 | `comment list` | An array of comments |
 | `tag add` | The tag |
