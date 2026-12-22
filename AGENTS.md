@@ -76,6 +76,7 @@ Tools come from the `flake.nix` dev shell, plus the DotSlash files in `bin/` (`g
 - SQLite foreign keys must be enabled per-connection (`foreign_keys(true)` on connect options).
 - The `xdg` crate resolves `$XDG_DATA_HOME/ranger/ranger.db`. Override with `RANGER_DB` env var or `--db` flag.
 - There are no backlog records. `RANGER_DEFAULT_FILTER` (`--default-filter`) sets the filter every command works within; `--filter` narrows it.
+- **Bump `version` in `.claude-plugin/plugin.json` whenever anything under `skills/` changes.** Claude Code caches installed plugins by version, so an unbumped change (like `allowed-tools` in `SKILL.md`) never reaches users who already have the plugin.
 - Migration uses `CREATE TABLE IF NOT EXISTS` so it's idempotent (safe to run on every connect).
 - **Never modify existing migrations.** They have already been run against real databases. Schema changes go in new migration files only.
 - **Migrations must not lose data.** When recreating a table, always `INSERT INTO ... SELECT` all rows from the original, including data in join tables (e.g. `task_tags`). Test migrations against a database with real data, not just empty schemas.
